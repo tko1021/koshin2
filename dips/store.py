@@ -7,6 +7,7 @@
 
 - ワークシート「修了者マスタ」: 1行=1修了者の入力項目（MASTER_HEADER の列）
 - ワークシート「発行履歴」    : DIPS CSV発行の履歴（HISTORY_HEADER の列）
+- ワークシート「ログイン履歴」: ログインに成功した日時（LOGIN_HEADER の列）
 """
 from __future__ import annotations
 
@@ -105,6 +106,26 @@ def append_history(entries: list[dict], sheet_id: str | None = None) -> int:
     if rows:
         ws.append_rows(rows, value_input_option="RAW")
     return len(rows)
+
+
+# ---------- ログイン履歴（ログインに成功した日時。共通パスワードのため、誰かは記録できない） ----------
+LOGIN_WS = "ログイン履歴"
+LOGIN_HEADER = ["日時（日本時間）"]
+
+
+def login_ws(sheet_id: str | None = None):
+    return get_or_create_ws(_spreadsheet(sheet_id), LOGIN_WS, LOGIN_HEADER)
+
+
+def append_login(when: str, sheet_id: str | None = None) -> None:
+    """ログインに成功した日時を1行追記する。"""
+    login_ws(sheet_id).append_row([when], value_input_option="RAW")
+
+
+def read_logins(limit: int = 10, sheet_id: str | None = None) -> list[str]:
+    """直近のログイン日時を、新しい順に最大 limit 件返す。"""
+    vals = [v for v in login_ws(sheet_id).col_values(1)[1:] if v.strip()]
+    return vals[-limit:][::-1]
 
 
 # ---------- 印影画像（Base64をシートに保存。1セル上限50000字のため分割） ----------
